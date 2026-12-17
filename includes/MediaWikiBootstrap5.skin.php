@@ -53,7 +53,7 @@ class SkinMediaWikiBootstrap5  extends SkinMustache {
 		// is now built by flattening the content_navigation arrays into one
 
 		$content_actions = [];
-
+        //wfDebugLog("bootstrap5", __METHOD__ . ":\n" . print_r($content_navigation, true));
 		foreach ( $content_navigation as $navigation => $links ) {
 			foreach ( $links as $key => $value ) {
 				if ( isset( $value['redundant'] ) && $value['redundant'] ) {
@@ -70,16 +70,19 @@ class SkinMediaWikiBootstrap5  extends SkinMustache {
 				}
 
 				if ( isset( $content_actions[$key] ) ) {
-					wfDebug("bootstrap5", __METHOD__ . ": Found a duplicate key for $key while flattening " .
+					wfDebugLog("bootstrap5", __METHOD__ . ":\n" . ": Found a duplicate key for $key while flattening " .
 						"content_navigation into content_actions." );
 					continue;
 				}
 				$value['key'] = $key;
-				$content_actions[$key] = $value;
+                if (array_key_exists("text", $value)) {
+                    $content_actions[$key] = $value;
+                }
 			}
 		}
-
+		wfDebugLog("bootstrap5", __METHOD__ . ":\n" . print_r($content_actions, true));
 		return array_values($content_actions);
+        
 	}
 
 /**
@@ -90,7 +93,9 @@ class SkinMediaWikiBootstrap5  extends SkinMustache {
 		// There are some SkinTemplate modifications that occur after the execution of this hook
 		// to add rel attributes and ID attributes.
 		// The only one Minerva needs is this one so we manually add it.
+        //wfDebugLog("bootstrap5", __METHOD__ . ":\n" . print_r($contentNavigationUrls, true));
         if ( isset( $contentNavigationUrls['namespaces'] ) ) {
+            
             foreach( array_keys( $contentNavigationUrls['namespaces'] ) as $id ) {
                 if ( in_array( $id,[ 'user_talk', 'talk' ] ) ) {
                         $contentNavigationUrls['namespaces'][ $id ]['rel'] = 'discussion';
@@ -111,6 +116,7 @@ class SkinMediaWikiBootstrap5  extends SkinMustache {
 			return parent::buildContentNavigationUrls();
 		} else {
 			// Works with mediawiki version >= 1.37
+            //wfDebugLog("bootstrap5", __METHOD__ . ":\n" . print_r($this->contentNavigationUrls, true));
 			return $this->contentNavigationUrls;
 		}
 	}
@@ -184,7 +190,7 @@ class SkinMediaWikiBootstrap5  extends SkinMustache {
 			$this->getRequest(),
 			$this->getAuthority());
 		$loginData = $this->buildLoginData( $returnto, True );
-		wfDebugLog( 'bootstrap5',  print_r($loginData, 1));
+		//wfDebugLog( 'bootstrap5', __METHOD__ . ":\n" .   print_r($loginData, 1));
         if ($mobile == false) {
             return $templateParser->processTemplate('UserLinks__login',
                      [ 'htmlLogin' => $this->makeLink( 'login', $loginData )]);
@@ -199,7 +205,7 @@ class SkinMediaWikiBootstrap5  extends SkinMustache {
 			$this->getRequest(),
 			$this->getAuthority());
 		$logoutData = $this->buildLogoutLinkData();
-		wfDebugLog( 'bootstrap5',  print_r($logoutData, 1));
+		//wfDebugLog( 'bootstrap5',  __METHOD__ . ":\n" .  print_r($logoutData, 1));
         if ($mobile == false) {
             return $templateParser->processTemplate( 'UserLinks__logout', [
                 'htmlLogout' => $this->makeLink( 'logout', $logoutData )
@@ -269,6 +275,7 @@ class SkinMediaWikiBootstrap5  extends SkinMustache {
 	function data_toolbox() {
 
 		$data_toolbox = array();
+       //wfDebugLog("bootstrap5", __METHOD__ . ":\n" . print_r($this->data['nav_urls'], true));
 		if ($this->data['notspecialpage']) {
 			$data_toolbox[] = [
 							'id' => "t-whatlinkshere",
@@ -330,6 +337,7 @@ class SkinMediaWikiBootstrap5  extends SkinMustache {
 	function data_personal_urls($data_menu) {
 
 		$data_personal_urls = array();
+        //wfDebugLog("bootstrap5", __METHOD__ . ":\n" . print_r($data_menu, true));
         foreach($data_menu['array-items'] as $item)
         {
 			$data_personal_urls[] = [
